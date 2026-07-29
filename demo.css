@@ -106,6 +106,21 @@ h3 {
   padding-top: 8px;
 }
 h3 + p { margin-top: 0; }
+h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 28px 0 8px;
+  scroll-margin-top: 24px;
+}
+h5 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 22px 0 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+h4 + p, h5 + p, h4 + table, h5 + table { margin-top: 0; }
 
 p { margin-bottom: 14px; color: var(--text); }
 
@@ -154,6 +169,16 @@ pre code { color: var(--tok-text); }
 .t-cm   { color: var(--tok-cm); font-style: italic; }
 
 /* ── Tables ── */
+/* Широкие таблицы скроллятся внутри своей обёртки, а не растягивают страницу. */
+/* Без -webkit-overflow-scrolling: touch — свойство устаревшее (инерция на iOS
+   работает и так), но создаёт отдельный слой композитинга и сбивает
+   позиционирование нативных попапов <select> на странице. */
+.table-scroll {
+  overflow-x: auto;
+  margin: 14px 0 28px;
+}
+.table-scroll table { margin: 0; }
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -234,12 +259,14 @@ tr:hover td { background: #fafbfd; }
 hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
 
 /* ── Demo layout ── */
+/* minmax(0, 1fr), а не 1fr: иначе min-content сниппета кода растягивает всю страницу. */
 .demo-wrap {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
+.demo-wrap > * { min-width: 0; }
 
 .demo-panel {
   background: #f8fafc;
@@ -279,7 +306,15 @@ hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
 .df input[type="number"]:focus,
 .df select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-lite); }
 
-.df-price { display: grid; grid-template-columns: 1fr 76px; gap: 8px; }
+/* Сумма плюс переключатель валюты: вторая колонка по содержимому. */
+.df-price { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+
+.df-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
 
 .radios { display: flex; flex-wrap: wrap; gap: 6px; }
 .rb {
@@ -298,6 +333,22 @@ hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
 .rb input { display: none; }
 .rb.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
 
+/* Сегментированный вариант: пилюли склеены в один блок, скругление только по краям.
+   Используется для выбора валюты расхода вместо нативного <select> — у него на
+   мобильных сбивается позиционирование выпадающего списка. */
+.radios.seg { flex-wrap: nowrap; gap: 0; }
+.radios.seg .rb {
+  border-radius: 0;
+  justify-content: center;
+  padding: 5px 10px;
+  margin-left: -1px;
+  min-width: 40px;
+}
+.radios.seg .rb:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.radios.seg .rb:last-child { border-radius: 0 6px 6px 0; }
+/* Выбранный сегмент поднимаем, чтобы его рамка не перекрывалась соседней. */
+.radios.seg .rb.on { position: relative; z-index: 1; }
+
 .chk-row {
   display: flex;
   align-items: center;
@@ -308,6 +359,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
 .chk-row input { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
 
 .df-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Последнее поле fixedCosts не должно отрывать подсказку от группы. */
+#d-fixed-costs .df:last-child { margin-bottom: 8px; }
 
 /* Result panel */
 .result-panel {
@@ -336,6 +390,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
   font-size: 14px;
 }
 .rrow .rl { color: var(--muted); white-space: nowrap; }
+/* Уточнение к пошлине (dutyNote) — приписка к подписи строки, не к сумме. */
+.rrow .rl-note { color: var(--accent); }
 .rrow .rd { border-bottom: 1px dashed #e2e8f0; }
 .rrow .rv { font-weight: 700; font-family: monospace; font-size: 14px; white-space: nowrap; }
 
@@ -372,9 +428,104 @@ hr { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
 .copy-btn:hover { background: #334155; color: #e2e8f0; }
 .copy-btn.done { color: var(--tok-str); border-color: var(--tok-str); }
 
+/* ── Адаптив ─────────────────────────────────────────────────────────────
+   Три порога: ноутбук с узким окном (1100), планшет (900), телефон (600).
+   Ниже 900 боковое меню становится горизонтальной прокручиваемой полосой —
+   раньше оно просто скрывалось и навигация пропадала совсем. */
+
+/* Узкое окно на ноутбуке: боковое меню ещё есть, но контенту нужно место. */
+@media (max-width: 1100px) {
+  .content { padding: 44px 32px 70px; }
+  .demo-wrap { grid-template-columns: 260px minmax(0, 1fr); gap: 18px; }
+}
+
+/* Планшет и ниже: меню сверху, демо в одну колонку. */
 @media (max-width: 900px) {
-  .sidebar { display: none; }
-  .content { padding: 32px 20px 60px; }
-  .demo-wrap { grid-template-columns: 1fr; }
+  .layout { display: block; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: auto;
+    height: auto;
+    padding: 10px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+  .sb-logo {
+    padding: 0 12px 0 0;
+    margin: 0 8px 0 0;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sb-logo-sub { display: none; }
+  .sb-group { display: flex; gap: 4px; margin: 0; flex-shrink: 0; }
+  .sb-group-title { display: none; }
+  .sb-link {
+    padding: 6px 10px;
+    border-left: none;
+    border-radius: 6px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .sb-link.is-sub { padding-left: 10px; font-size: 13px; }
+
+  .content { padding: 28px 20px 60px; max-width: none; }
+  .demo-wrap { grid-template-columns: minmax(0, 1fr); }
   .features { grid-template-columns: 1fr; }
+
+  h2 { font-size: 25px; }
+  h3 { font-size: 18px; margin-top: 30px; }
+  section { margin-bottom: 56px; }
+}
+
+/* Телефон: уменьшаем отступы, строки результата перестают быть трёхколоночными. */
+@media (max-width: 600px) {
+  .content { padding: 20px 14px 48px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 15px; }
+
+  .demo-panel { padding: 16px; }
+  .result-rows { padding: 12px 14px; }
+  .total-box { margin: 0 14px 14px; padding: 12px 14px; }
+
+  /* Точечный пунктир между подписью и суммой на узком экране только мешает. */
+  .rrow { grid-template-columns: minmax(0, 1fr) auto; }
+  .rrow .rd { display: none; }
+  .rrow .rl { white-space: normal; }
+
+  .sig { font-size: 13px; padding: 12px 14px; overflow-x: auto; }
+  .snippet-wrap pre { font-size: 11.5px; padding: 14px 14px; }
+  .callout { padding: 12px 14px; font-size: 13.5px; }
+
+  /* Чтобы ячейки не сплющивались в две буквы, таблица скроллится в обёртке. */
+  .table-scroll table { min-width: 460px; }
+
+  .total-box .tb-val { font-size: 19px; }
+}
+
+/* Пальцем целиться труднее, чем курсором: на сенсорных экранах и на всём,
+   что уже перешло на планшетную раскладку, увеличиваем поля, чекбокс и
+   кнопку копирования до комфортной высоты. */
+@media (hover: none), (max-width: 900px) {
+  /* Ровно 16px обязательны: при меньшем размере Safari на iOS зумит вьюпорт
+     при фокусе на поле, из-за чего страница и открытый список уезжают в сторону. */
+  .df input[type="number"],
+  .df select { padding: 9px 10px; font-size: 16px; }
+
+  /* Липкая навигация не должна накрывать поле, к которому браузер проматывает. */
+  .df { scroll-margin-top: 70px; }
+
+  .chk-row { padding: 7px 0; font-size: 14px; }
+  .chk-row input { width: 18px; height: 18px; }
+
+  .copy-btn { padding: 8px 14px; font-size: 12px; }
 }

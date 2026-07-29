@@ -28,6 +28,7 @@
       <div class="sb-group-title">Справочник</div>
       <a class="sb-link" href="#types">Типы данных</a>
       <a class="sb-link is-sub" href="#enums">Enums</a>
+      <a class="sb-link is-sub" href="#engine-types">Типы двигателя</a>
       <a class="sb-link is-sub" href="#type-fixed-cost">FixedCostItem</a>
       <a class="sb-link is-sub" href="#type-rates">Rates</a>
       <a class="sb-link is-sub" href="#type-result">CalcResult</a>
@@ -58,10 +59,11 @@
       </p>
 
       <div class="features">
-        <div class="feat"><span class="feat-ok">✓</span><span>Таможенная пошлина по таблицам ЕАЭС (под 3, 3–5, старше 5 лет)</span></div>
+        <div class="feat"><span class="feat-ok">✓</span><span>Таможенная пошлина по таблицам ЕАЭС (до 3, 3–5, старше 5 лет)</span></div>
         <div class="feat"><span class="feat-ok">✓</span><span>Утилизационный сбор — физические и юридические лица</span></div>
         <div class="feat"><span class="feat-ok">✓</span><span>Льгота 50% по Указу №140</span></div>
-        <div class="feat"><span class="feat-ok">✓</span><span>Электромобили — отдельные ставки утилсбора, без пошлины</span></div>
+        <div class="feat"><span class="feat-ok">✓</span><span>Электромобили — отдельные ставки утильсбора, без пошлины</span></div>
+        <div class="feat"><span class="feat-ok">✓</span><span>Четыре вида гибридов: MHEV, HEV, PHEV, EREV</span></div>
         <div class="feat"><span class="feat-ok">✓</span><span>Динамические фиксированные расходы в EUR / USD / BYN</span></div>
         <div class="feat"><span class="feat-ok">✓</span><span>Комиссия банковского перевода</span></div>
         <div class="feat"><span class="feat-ok">✓</span><span>Конвертация валют через произвольные курсы</span></div>
@@ -160,6 +162,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
 
       <h3 id="enums">Enums</h3>
       <p>Строковые значения совместимы с обычным JS — можно передавать литералы <code>'under3'</code> вместо <code>Age.Under3</code>.</p>
+      <div class="table-scroll">
       <table>
         <tr><th>Enum</th><th>Значения</th></tr>
         <tr>
@@ -172,17 +175,82 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         </tr>
         <tr>
           <td><span class="t-name">EngineType</span></td>
-          <td><span class="t-type">Fuel = 'fuel'</span>, <span class="t-type">Electric = 'electric'</span></td>
+          <td><span class="t-type">Fuel = 'fuel'</span>, <span class="t-type">Electric = 'electric'</span>, <span class="t-type">HybridMhev = 'hybrid_mhev'</span>, <span class="t-type">HybridHev = 'hybrid_hev'</span>, <span class="t-type">HybridPhev = 'hybrid_phev'</span>, <span class="t-type">HybridErev = 'hybrid_erev'</span></td>
         </tr>
         <tr>
           <td><span class="t-name">Currency</span></td>
           <td><span class="t-type">EUR = 'EUR'</span>, <span class="t-type">USD = 'USD'</span>, <span class="t-type">BYN = 'BYN'</span></td>
         </tr>
       </table>
+      </div>
       <pre><code><span class="t-kw">import</span> { <span class="t-fn">Age</span>, <span class="t-fn">PersonType</span>, <span class="t-fn">EngineType</span>, <span class="t-fn">Currency</span> } <span class="t-kw">from</span> <span class="t-str">'customs-calculator'</span>;</code></pre>
+
+      <h3 id="engine-types">Типы двигателя</h3>
+      <p>Шесть значений <code>EngineType</code> и то, как каждое считается:</p>
+      <div class="table-scroll">
+      <table>
+        <tr><th>Значение</th><th>Что это</th><th>Пошлина</th><th>НДС физлицо</th><th>НДС юрлицо</th><th>Утильсбор (юрлицо)</th></tr>
+        <tr>
+          <td><span class="t-type">'fuel'</span></td>
+          <td>ДВС без электрической установки</td>
+          <td>таблицы возраст/объём</td><td>—</td><td>20%</td><td>по объёму ДВС</td>
+        </tr>
+        <tr>
+          <td><span class="t-type">'hybrid_mhev'</span></td>
+          <td>Мягкий гибрид 48 В, электромотор не ведёт ТС сам</td>
+          <td>таблицы возраст/объём</td><td>—</td><td>20%</td><td>по объёму ДВС</td>
+        </tr>
+        <tr>
+          <td><span class="t-type">'hybrid_hev'</span></td>
+          <td>Полный гибрид без внешней зарядки</td>
+          <td>таблицы возраст/объём</td><td>—</td><td>20%</td><td>по объёму ДВС</td>
+        </tr>
+        <tr>
+          <td><span class="t-type">'hybrid_phev'</span></td>
+          <td>Подзаряжаемый гибрид</td>
+          <td>таблицы возраст/объём</td><td>—</td><td>20%</td><td>по объёму ДВС</td>
+        </tr>
+        <tr>
+          <td><span class="t-type">'hybrid_erev'</span></td>
+          <td>Гибрид с генератором (range extender)</td>
+          <td>15% от стоимости</td><td>20%</td><td>20%</td><td>по объёму ДВС</td>
+        </tr>
+        <tr>
+          <td><span class="t-type">'electric'</span></td>
+          <td>Только электродвигатель, без ДВС</td>
+          <td>0</td><td>—</td><td>—</td><td>фиксированная</td>
+        </tr>
+      </table>
+      </div>
+      <p>Строка «с электродвигателями» перечня ставок утильсбора распространяется только на ТС
+      «с электродвигателями, <strong>за исключением</strong> транспортных средств, оснащённых
+      различными типами гибридных силовых установок». Поэтому все гибриды, включая EREV, платят
+      утильсбор по строке «с объёмом двигателя» — от объёма ДВС, и для них обязательно задавать
+      <code>volume</code>. Разбор строк перечня — в разделе
+      <a href="#util-rates">ставки утилизационного сбора</a>.</p>
+      <p>Льгота 50% по Указу №140 — только для физлиц. При <code>face: 'legal'</code> параметр
+      <code>discount</code> игнорируется, а не уменьшает пошлину.</p>
+
+      <div class="callout callout-note">
+        <span class="callout-icon">ℹ</span>
+        <div>
+          <strong>Шесть типов, но на текущих ставках только три разных результата.</strong>
+          <code>'fuel'</code>, <code>'hybrid_mhev'</code>, <code>'hybrid_hev'</code> и
+          <code>'hybrid_phev'</code> считаются одинаково, поэтому в своём интерфейсе их можно
+          свести в одну категорию — так сделано в демо ниже, где три кнопки вместо шести.
+          Отдельно стоят только <code>'hybrid_erev'</code> и <code>'electric'</code>.
+          В API типы всё равно различаются: если ставки для них разойдутся, поменяется таблица,
+          а не подпись функций.
+        </div>
+      </div>
+
+      <p>Ставки утильсбора соответствуют категориям M1 и M1G и действуют с 29.04.2026 — дата
+      доступна как <code>UTIL_RATES_EFFECTIVE_FROM</code>, ссылка на источник как
+      <code>UTIL_RATES_SOURCE</code>. Категории M2/M3 и N1—N3 не реализованы.</p>
 
       <h3 id="type-fixed-cost">FixedCostItem</h3>
       <p>Описывает один фиксированный расход. Передаётся в массиве <code>fixedCosts</code>.</p>
+      <div class="table-scroll">
       <table>
         <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
         <tr>
@@ -201,11 +269,13 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td>Валюта суммы. Библиотека автоматически конвертирует в EUR для итогового расчёта.</td>
         </tr>
       </table>
+      </div>
       <pre><code>{ <span class="t-key">id</span>: <span class="t-str">'delivery'</span>, <span class="t-key">amount</span>: <span class="t-num">1400</span>, <span class="t-key">currency</span>: <span class="t-str">'EUR'</span> }
 { <span class="t-key">id</span>: <span class="t-str">'warehouse'</span>, <span class="t-key">amount</span>: <span class="t-num">200</span>,  <span class="t-key">currency</span>: <span class="t-str">'BYN'</span> }</code></pre>
 
       <h3 id="type-rates">Rates</h3>
       <p>Курсы валют — рублей (BYN) за единицу. Получаются, например, из API НБРБ.</p>
+      <div class="table-scroll">
       <table>
         <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
         <tr>
@@ -219,10 +289,12 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td>Сколько BYN стоит 1 EUR.</td>
         </tr>
       </table>
+      </div>
       <pre><code>{ <span class="t-key">usd</span>: <span class="t-num">2.82</span>, <span class="t-key">eur</span>: <span class="t-num">3.3</span> }</code></pre>
 
       <h3 id="type-result">CalcResult</h3>
       <p>Объект, который возвращает <a href="#api-calculate"><code>calculate()</code></a>. Все суммы — числа с плавающей точкой; округляйте по необходимости.</p>
+      <div class="table-scroll">
       <table class="ret-table">
         <tr><th>Поле</th><th>Тип</th><th>Описание</th></tr>
         <tr>
@@ -238,12 +310,17 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <tr>
           <td><span class="t-name">dutyEur</span></td>
           <td><span class="t-type">number</span></td>
-          <td>Таможенная пошлина, EUR. <code>0</code> для электромобилей.</td>
+          <td>Таможенная пошлина, EUR. <code>0</code> для электромобилей, 15% от стоимости для <code>'hybrid_erev'</code>, по таблицам возраста и объёма для остальных типов — см. <a href="#engine-types">типы двигателя</a>.</td>
         </tr>
         <tr>
           <td><span class="t-name">dutyNote</span></td>
           <td><span class="t-type">string</span></td>
-          <td>Пояснение к пошлине: <code>'(электромобиль)'</code>, <code>'(−50% Указ №140)'</code> или пустая строка.</td>
+          <td>Уточнение к пошлине <strong>отдельным полем и без оформления</strong> — скобки и прочую подачу добавляйте сами. Значения: <code>'электромобиль'</code>, <code>'гибрид PHEV'</code>, <code>'гибрид EREV, −50% Указ №140'</code>, <code>'−50% Указ №140'</code> или пустая строка. В демо ниже оно выведено слева, припиской к подписи строки «Таможенная пошлина», скобки добавлены на стороне интерфейса.</td>
+        </tr>
+        <tr>
+          <td><span class="t-name">vatEur</span></td>
+          <td><span class="t-type">number</span></td>
+          <td>НДС, EUR — 20% от стоимости с учётом пошлины. Когда начисляется — см. <a href="#engine-types">типы двигателя</a>. Утильсбор в базу НДС не входит.</td>
         </tr>
         <tr>
           <td><span class="t-name">utilByn</span></td>
@@ -258,7 +335,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <tr>
           <td><span class="t-name">totalEur</span></td>
           <td><span class="t-type">number</span></td>
-          <td>Итоговая стоимость в EUR: цена + комиссия + пошлина + все фиксированные расходы + утилсбор.</td>
+          <td>Итоговая стоимость в EUR: цена + комиссия + пошлина + НДС + все фиксированные расходы + утильсбор.</td>
         </tr>
         <tr>
           <td><span class="t-name">totalUsd</span></td>
@@ -266,6 +343,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td>Итоговая стоимость в USD.</td>
         </tr>
       </table>
+      </div>
     </section>
 
     <!-- ─── API ─── -->
@@ -282,13 +360,14 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
       </div>
 
       <h4>Параметры</h4>
+      <div class="table-scroll">
       <table>
         <tr><th>Параметр</th><th>Тип</th><th></th><th>Описание</th></tr>
         <tr>
           <td><span class="t-name">age</span></td>
           <td><span class="t-type">Age</span></td>
           <td><span class="t-req">req</span></td>
-          <td>Возраст автомобиля. Определяет таблицу ставок пошлины и ключ утилсбора.</td>
+          <td>Возраст автомобиля. Определяет таблицу ставок пошлины и ключ утильсбора.</td>
         </tr>
         <tr>
           <td><span class="t-name">price</span></td>
@@ -306,37 +385,37 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td><span class="t-name">engineType</span></td>
           <td><span class="t-type">EngineType</span></td>
           <td><span class="t-req">req</span></td>
-          <td>Тип двигателя. Для <code>'electric'</code> пошлина равна 0; утилсбор — по отдельной строке таблицы.</td>
+          <td>Тип двигателя — шесть значений, см. <a href="#engine-types">типы двигателя</a>.</td>
         </tr>
         <tr>
           <td><span class="t-name">volume</span></td>
           <td><span class="t-type">number</span></td>
-          <td><span class="t-req">req*</span></td>
-          <td>Объём двигателя, см³. Игнорируется, если <code>engineType === 'electric'</code>.</td>
+          <td><span class="t-req">req</span></td>
+          <td>Объём двигателя ДВС, см³. Игнорируется только для <code>'electric'</code>. Для <code>'hybrid_erev'</code> не влияет на пошлину, но нужен для утильсбора.</td>
         </tr>
         <tr>
           <td><span class="t-name">face</span></td>
           <td><span class="t-type">PersonType</span></td>
           <td><span class="t-req">req</span></td>
-          <td>Физическое (<code>'individual'</code>) или юридическое (<code>'legal'</code>) лицо. Влияет на таблицу утилсбора.</td>
+          <td>Физическое (<code>'individual'</code>) или юридическое (<code>'legal'</code>) лицо. Влияет на таблицу утильсбора, на начисление НДС и на применимость льготы.</td>
         </tr>
         <tr>
           <td><span class="t-name">discount</span></td>
           <td><span class="t-type">boolean</span></td>
-          <td><span class="t-req">req</span></td>
-          <td>Таможенная льгота 50% по Указу №140. Применяется только к пошлине, не к утилсбору.</td>
+          <td><span class="t-opt">opt</span></td>
+          <td>Таможенная льгота 50% по Указу №140. Применяется к пошлине и НДС, не к утильсбору. <strong>Игнорируется при <code>face: 'legal'</code></strong> — у юридических лиц льготы нет.</td>
         </tr>
         <tr>
           <td><span class="t-name">fixedCosts</span></td>
           <td><span class="t-type">FixedCostItem[]</span></td>
-          <td><span class="t-req">req</span></td>
+          <td><span class="t-opt">opt</span></td>
           <td>Массив фиксированных расходов. Может быть пустым. Каждый расход конвертируется в EUR для расчёта итога.</td>
         </tr>
         <tr>
           <td><span class="t-name">rates</span></td>
           <td><span class="t-type">Rates</span></td>
           <td><span class="t-req">req</span></td>
-          <td>Курсы USD и EUR к BYN. Используются для конвертации цены, фиксированных расходов в BYN и утилсбора.</td>
+          <td>Курсы USD и EUR к BYN. Используются для конвертации цены, фиксированных расходов в BYN и утильсбора.</td>
         </tr>
         <tr>
           <td><span class="t-name">commission</span></td>
@@ -345,12 +424,13 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td>Комиссия банковского перевода, %. Прибавляется к цене в итоге: <code>priceEur × commission / 100</code>. На пошлину не влияет.</td>
         </tr>
       </table>
+      </div>
 
       <div class="callout callout-note">
         <span class="callout-icon">ℹ</span>
         <div>
           <strong>Формула итога:</strong><br>
-          <code>totalEur = priceEur + commissionEur + dutyEur + Σ(fixedCosts → EUR) + utilByn / rates.eur</code>
+          <code>totalEur = priceEur + commissionEur + dutyEur + vatEur + Σ(fixedCosts → EUR) + utilByn / rates.eur</code>
         </div>
       </div>
 
@@ -358,6 +438,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
       <p>Ставки соответствуют решению Совета ЕЭК для физических лиц.</p>
 
       <p><strong>До 3 лет</strong> — MAX(% от стоимости в EUR, EUR × см³):</p>
+      <div class="table-scroll">
       <table>
         <tr><th>До, EUR</th><th>% от цены</th><th>EUR/см³</th></tr>
         <tr><td>8 500</td><td>54%</td><td>2.50</td></tr>
@@ -367,8 +448,16 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <tr><td>169 000</td><td>48%</td><td>15.00</td></tr>
         <tr><td>∞</td><td>48%</td><td>20.00</td></tr>
       </table>
+      </div>
+
+      <p>По этим же таблицам считаются <code>'hybrid_mhev'</code>, <code>'hybrid_hev'</code>
+      и <code>'hybrid_phev'</code>: у них ДВС механически связан с колёсами, поэтому они попадают
+      в 8703 40/50/60/70 — обычный легковой автомобиль товарной позиции 8703. Сами таблицы —
+      единые ставки для товаров для личного пользования, Приложение 2 к Решению Совета ЕЭК
+      от 20.12.2017 № 107.</p>
 
       <p><strong>От 3 до 5 лет</strong> и <strong>старше 5 лет</strong> — EUR × см³ (ставка по объёму):</p>
+      <div class="table-scroll">
       <table>
         <tr><th>До, см³</th><th>3–5 лет (EUR/см³)</th><th>>5 лет (EUR/см³)</th></tr>
         <tr><td>1 000</td><td>1.50</td><td>3.00</td></tr>
@@ -378,21 +467,33 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <tr><td>3 000</td><td>3.00</td><td>5.00</td></tr>
         <tr><td>∞</td><td>3.60</td><td>5.70</td></tr>
       </table>
+      </div>
+
+      <p><strong>Гибрид EREV</strong> (<code>'hybrid_erev'</code>) — фиксированные ставки независимо от возраста и объёма:</p>
+      <div class="table-scroll">
+      <table>
+        <tr><th>Платёж</th><th>Ставка</th><th>База</th></tr>
+        <tr><td>Таможенная пошлина</td><td>15%</td><td>стоимость авто</td></tr>
+        <tr><td>НДС</td><td>20%</td><td>стоимость авто + пошлина</td></tr>
+      </table>
+      </div>
+      <p>Льгота 50% (Указ №140), если применима, уменьшает <em>и пошлину, и НДС</em> вдвое. Объём двигателя в расчёте пошлины EREV не участвует, но нужен для утильсбора.</p>
 
       <hr>
 
       <!-- calcDutyEur() -->
-      <h3 id="api-calc-duty">calcDutyEur(age, priceEur, volumeCc)</h3>
+      <h3 id="api-calc-duty">calcDutyEur(age, priceEur, volumeCc, engineType?)</h3>
       <p>
-        Низкоуровневая функция. Вычисляет таможенную пошлину только для топливных автомобилей.
-        Полезна, если нужно узнать пошлину в отрыве от остальных расходов.
+        Низкоуровневая функция. Вычисляет только таможенную пошлину, в отрыве от остальных расходов.
+        Четвёртый параметр необязателен, по умолчанию <code>'fuel'</code>.
       </p>
 
       <div class="sig">
         <span style="color:var(--tok-kw)">import</span> { <span style="color:var(--tok-fn)">calcDutyEur</span> } <span style="color:var(--tok-kw)">from</span> <span style="color:var(--tok-str)">'customs-calculator'</span><br>
-        <span style="color:var(--tok-fn)">calcDutyEur</span>(<span style="color:var(--type-c)">age</span>: <span style="color:var(--type-c)">Age</span>, <span style="color:var(--type-c)">priceEur</span>: <span style="color:var(--type-c)">number</span>, <span style="color:var(--type-c)">volumeCc</span>: <span style="color:var(--type-c)">number</span>): <span style="color:var(--type-c)">number</span>
+        <span style="color:var(--tok-fn)">calcDutyEur</span>(<span style="color:var(--type-c)">age</span>: <span style="color:var(--type-c)">Age</span>, <span style="color:var(--type-c)">priceEur</span>: <span style="color:var(--type-c)">number</span>, <span style="color:var(--type-c)">volumeCc</span>: <span style="color:var(--type-c)">number</span>, <span style="color:var(--type-c)">engineType</span>?: <span style="color:var(--type-c)">EngineType</span>): <span style="color:var(--type-c)">number</span>
       </div>
 
+      <div class="table-scroll">
       <table>
         <tr><th>Параметр</th><th>Тип</th><th>Описание</th></tr>
         <tr>
@@ -410,14 +511,15 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td><span class="t-type">number</span></td>
           <td>Объём двигателя, см³.</td>
         </tr>
+        <tr>
+          <td><span class="t-name">engineType</span></td>
+          <td><span class="t-type">EngineType</span></td>
+          <td>Необязательный, по умолчанию <code>'fuel'</code>. <code>'electric'</code> → <code>0</code>, <code>'hybrid_erev'</code> → 15% от стоимости, остальные — по таблицам возраста и объёма.</td>
+        </tr>
       </table>
-
-      <p><strong>Возвращает:</strong> пошлину в EUR.</p>
-
-      <div class="callout callout-warn">
-        <span class="callout-icon">⚠</span>
-        <div>Функция не знает о типе двигателя. Вызывайте её только для топливных авто — для электромобилей пошлина всегда <code>0</code>.</div>
       </div>
+
+      <p><strong>Возвращает:</strong> пошлину в EUR. Льгота 50% по Указу №140 здесь <em>не</em> применяется — её учитывает только <code>calculate()</code>.</p>
 
       <pre><code><span class="t-cm">// BMW X5, 3.0 л, возраст 1 год, цена 50 000 EUR</span>
 <span class="t-fn">calcDutyEur</span>(<span class="t-str">'under3'</span>, <span class="t-num">50000</span>, <span class="t-num">3000</span>);
@@ -425,14 +527,23 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
 
 <span class="t-cm">// VW Golf, 1.6 л, возраст 4 года, цена 12 000 EUR</span>
 <span class="t-fn">calcDutyEur</span>(<span class="t-str">'3to5'</span>, <span class="t-num">12000</span>, <span class="t-num">1600</span>);
-<span class="t-cm">// → 1600 × 2.5 = 4000</span></code></pre>
+<span class="t-cm">// → 1600 × 2.5 = 4000</span>
+
+<span class="t-cm">// PHEV 1.5 л, старше 5 лет — как обычный ДВС</span>
+<span class="t-fn">calcDutyEur</span>(<span class="t-str">'over5'</span>, <span class="t-num">20000</span>, <span class="t-num">1500</span>, <span class="t-str">'hybrid_phev'</span>); <span class="t-cm">// → 1500 × 3.2 = 4800</span>
+
+<span class="t-cm">// EREV — 15% от стоимости, объём не участвует</span>
+<span class="t-fn">calcDutyEur</span>(<span class="t-str">'over5'</span>, <span class="t-num">20000</span>, <span class="t-num">1500</span>, <span class="t-str">'hybrid_erev'</span>); <span class="t-cm">// → 3000</span>
+
+<span class="t-cm">// Электромобиль — пошлины нет</span>
+<span class="t-fn">calcDutyEur</span>(<span class="t-str">'over5'</span>, <span class="t-num">20000</span>, <span class="t-num">1500</span>, <span class="t-str">'electric'</span>); <span class="t-cm">// → 0</span></code></pre>
 
       <hr>
 
       <!-- calcUtil() -->
       <h3 id="api-calc-util">calcUtil(face, engineType, volumeCc, age)</h3>
       <p>
-        Возвращает утилизационный сбор в BYN по Постановлению №195 (апрель 2026).
+        Возвращает утилизационный сбор в BYN по Постановлению №195 (апрель 2026) для категорий M1 и M1G.
         Ставки для физических лиц зависят только от возраста; для юридических — от типа двигателя, объёма и возраста.
       </p>
 
@@ -441,6 +552,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <span style="color:var(--tok-fn)">calcUtil</span>(<span style="color:var(--type-c)">face</span>: <span style="color:var(--type-c)">PersonType</span>, <span style="color:var(--type-c)">engineType</span>: <span style="color:var(--type-c)">EngineType</span>, <span style="color:var(--type-c)">volumeCc</span>: <span style="color:var(--type-c)">number</span>, <span style="color:var(--type-c)">age</span>: <span style="color:var(--type-c)">Age</span>): <span style="color:var(--type-c)">number</span>
       </div>
 
+      <div class="table-scroll">
       <table>
         <tr><th>Параметр</th><th>Тип</th><th>Описание</th></tr>
         <tr>
@@ -451,12 +563,12 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
         <tr>
           <td><span class="t-name">engineType</span></td>
           <td><span class="t-type">EngineType</span></td>
-          <td>Тип двигателя. Для <code>'electric'</code> применяется отдельная строка таблицы юрлиц.</td>
+          <td>Тип двигателя. Только <code>'electric'</code> идёт по строке 1.1 перечня; ДВС и все четыре вида гибридов — по строке 1.2, от объёма. <a href="#util-rates">Разбор строк ниже</a>.</td>
         </tr>
         <tr>
           <td><span class="t-name">volumeCc</span></td>
           <td><span class="t-type">number</span></td>
-          <td>Объём двигателя, см³. Для электромобилей игнорируется.</td>
+          <td>Объём двигателя ДВС, см³. Игнорируется для <code>'electric'</code> и для физлиц.</td>
         </tr>
         <tr>
           <td><span class="t-name">age</span></td>
@@ -464,35 +576,79 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
           <td>Возраст авто. <code>'3to5'</code> и <code>'over5'</code> попадают в группу <em>«от 3 лет»</em>.</td>
         </tr>
       </table>
+      </div>
 
       <p><strong>Возвращает:</strong> утилизационный сбор в BYN.</p>
 
-      <h4>Ставки утилизационного сбора (физические лица, BYN)</h4>
+      <h4 id="util-rates">Ставки утилизационного сбора</h4>
+
+      <p>Ставки берутся из
+      <a href="https://www.tws.by/tws/util-fee" target="_blank" rel="noopener">перечня видов
+      и категорий транспортных средств, являющихся объектами обложения утилизационным сбором,
+      а также ставок утилизационного сбора</a>. Легковые автомобили — это <strong>раздел 1</strong>
+      перечня: «транспортные средства категории M1, в том числе повышенной проходимости категории
+      M1G». Внутри раздела ровно три строки, и выбор между ними определяет всю логику функции:</p>
+
+      <div class="table-scroll">
+      <table>
+        <tr><th>Строка перечня</th><th>Формулировка в перечне</th><th>Когда применяется</th></tr>
+        <tr>
+          <td><strong>1.1</strong></td>
+          <td>«с электродвигателями, за исключением транспортных средств, оснащенных различными
+          типами гибридных силовых установок»</td>
+          <td>Юрлицо, <code>'electric'</code></td>
+        </tr>
+        <tr>
+          <td><strong>1.2</strong></td>
+          <td>«с объемом двигателя: …» — пять диапазонов</td>
+          <td>Юрлицо, ДВС и все четыре вида гибридов</td>
+        </tr>
+        <tr>
+          <td><strong>1.3</strong></td>
+          <td>«ввозимые (ввезенные) физическими лицами для личного пользования»</td>
+          <td>Любое физлицо, независимо от типа двигателя</td>
+        </tr>
+      </table>
+      </div>
+
+      <p>Оговорка в строке 1.1 и есть причина, по которой гибриды считаются по объёму: пункт прямо
+      исключает ТС с гибридными силовыми установками любого типа, а строка 1.2 никаких оговорок
+      о приводе не содержит. Отдельных строк для гибридов в перечне нет.</p>
+
+      <h5>Строка 1.3 — физические лица, BYN</h5>
+      <div class="table-scroll">
       <table>
         <tr><th>Возраст</th><th>Сумма</th></tr>
         <tr><td>До 3 лет</td><td>624.92</td></tr>
         <tr><td>От 3 лет</td><td>1 282.02</td></tr>
       </table>
+      </div>
 
-      <h4>Ставки утилизационного сбора (юридические лица, BYN)</h4>
+      <h5>Строки 1.1 и 1.2 — юридические лица, BYN</h5>
+      <div class="table-scroll">
       <table>
-        <tr><th>Тип</th><th>Объём, см³</th><th>До 3 лет</th><th>От 3 лет</th></tr>
-        <tr><td>Электро</td><td>—</td><td>1 229.28</td><td>2 950.38</td></tr>
-        <tr><td>Топливо</td><td>до 1 000</td><td>6 811.16</td><td>17 386.97</td></tr>
-        <tr><td>Топливо</td><td>до 2 000</td><td>25 226.22</td><td>44 374.56</td></tr>
-        <tr><td>Топливо</td><td>до 3 000</td><td>70 885.91</td><td>107 322.94</td></tr>
-        <tr><td>Топливо</td><td>до 3 500</td><td>81 393.68</td><td>124 611.62</td></tr>
-        <tr><td>Топливо</td><td>∞</td><td>103 649.00</td><td>136 253.33</td></tr>
+        <tr><th>Строка</th><th>Тип</th><th>Объём, см³</th><th>До 3 лет</th><th>От 3 лет</th></tr>
+        <tr><td>1.1</td><td>Электро</td><td>не важен</td><td>1 229.28</td><td>2 950.38</td></tr>
+        <tr><td>1.2</td><td>ДВС и гибриды</td><td>до 1 000</td><td>6 811.16</td><td>17 386.97</td></tr>
+        <tr><td>1.2</td><td>ДВС и гибриды</td><td>до 2 000</td><td>25 226.22</td><td>44 374.56</td></tr>
+        <tr><td>1.2</td><td>ДВС и гибриды</td><td>до 3 000</td><td>70 885.91</td><td>107 322.94</td></tr>
+        <tr><td>1.2</td><td>ДВС и гибриды</td><td>до 3 500</td><td>81 393.68</td><td>124 611.62</td></tr>
+        <tr><td>1.2</td><td>ДВС и гибриды</td><td>более 3 500</td><td>103 649.00</td><td>136 253.33</td></tr>
       </table>
+      </div>
 
-      <pre><code><span class="t-cm">// Физлицо, авто до 3 лет</span>
+      <pre><code><span class="t-cm">// Физлицо — строка 1.3, тип и объём не влияют</span>
 <span class="t-fn">calcUtil</span>(<span class="t-str">'individual'</span>, <span class="t-str">'fuel'</span>, <span class="t-num">2000</span>, <span class="t-str">'under3'</span>); <span class="t-cm">// → 624.92</span>
 
-<span class="t-cm">// Юрлицо, топливо 1.6 л, старше 3 лет</span>
+<span class="t-cm">// Юрлицо, топливо 1.6 л, старше 3 лет — строка 1.2</span>
 <span class="t-fn">calcUtil</span>(<span class="t-str">'legal'</span>, <span class="t-str">'fuel'</span>, <span class="t-num">1600</span>, <span class="t-str">'over5'</span>); <span class="t-cm">// → 44374.56</span>
 
-<span class="t-cm">// Юрлицо, электромобиль до 3 лет</span>
-<span class="t-fn">calcUtil</span>(<span class="t-str">'legal'</span>, <span class="t-str">'electric'</span>, <span class="t-num">0</span>, <span class="t-str">'under3'</span>); <span class="t-cm">// → 1229.28</span></code></pre>
+<span class="t-cm">// Юрлицо, электромобиль до 3 лет — строка 1.1, объём не важен</span>
+<span class="t-fn">calcUtil</span>(<span class="t-str">'legal'</span>, <span class="t-str">'electric'</span>, <span class="t-num">0</span>, <span class="t-str">'under3'</span>); <span class="t-cm">// → 1229.28</span>
+
+<span class="t-cm">// Юрлицо, любой гибрид 1.5 л до 3 лет — строка 1.2, по объёму ДВС</span>
+<span class="t-fn">calcUtil</span>(<span class="t-str">'legal'</span>, <span class="t-str">'hybrid_erev'</span>, <span class="t-num">1500</span>, <span class="t-str">'under3'</span>); <span class="t-cm">// → 25226.22</span>
+<span class="t-fn">calcUtil</span>(<span class="t-str">'legal'</span>, <span class="t-str">'hybrid_phev'</span>, <span class="t-num">1500</span>, <span class="t-str">'under3'</span>); <span class="t-cm">// → 25226.22</span></code></pre>
     </section>
 
     <!-- ─── Demo ─── -->
@@ -519,23 +675,37 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
             <label>Стоимость авто</label>
             <div class="df-price">
               <input type="number" id="d-price" value="12000" min="0">
-              <select id="d-currency">
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-              </select>
+              <!-- Сегментированный переключатель вместо <select>: на мобильных нативный
+                   выпадающий список отрисовывается не у своего поля. Обработчик даёт
+                   общий делегат для .radios — разметка статическая. -->
+              <div class="radios seg" id="d-currency">
+                <label class="rb on" title="EUR"><input type="radio" name="d-currency" value="EUR" checked>€</label>
+                <label class="rb" title="USD"><input type="radio" name="d-currency" value="USD">$</label>
+              </div>
             </div>
           </div>
 
           <div class="df">
             <label>Тип двигателя</label>
             <div class="radios" id="grp-engine">
-              <label class="rb on"><input type="radio" name="d-engine" value="fuel" checked>Топливо</label>
+              <label class="rb on"><input type="radio" name="d-engine" value="ice" checked>Топливо / гибрид</label>
               <label class="rb"><input type="radio" name="d-engine" value="electric">Электро</label>
+              <label class="rb"><input type="radio" name="d-engine" value="erev">Гибрид EREV</label>
             </div>
           </div>
 
+          <div class="df" id="d-engine-sub-wrap">
+            <label>Уточните тип</label>
+            <select id="d-engine-sub">
+              <option value="fuel">Топливо (ДВС)</option>
+              <option value="hybrid_mhev">MHEV — мягкий гибрид 48 В</option>
+              <option value="hybrid_hev">HEV — полный гибрид</option>
+              <option value="hybrid_phev">PHEV — подзаряжаемый гибрид</option>
+            </select>
+          </div>
+
           <div class="df" id="d-volume-wrap">
-            <label>Объём двигателя, см³</label>
+            <label id="d-volume-label">Объём двигателя, см³</label>
             <input type="number" id="d-volume" value="2000" min="0">
           </div>
 
@@ -545,6 +715,7 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
               <label class="rb on"><input type="radio" name="d-face" value="individual" checked>Физ. лицо</label>
               <label class="rb"><input type="radio" name="d-face" value="legal">Юр. лицо</label>
             </div>
+            <p class="df-hint" id="d-face-hint"></p>
           </div>
 
           <div class="df" id="d-discount-wrap">
@@ -566,6 +737,14 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
               <input type="number" id="d-eur" value="3.3" step="0.01" placeholder="EUR">
             </div>
           </div>
+
+          <div class="df">
+            <label>Фиксированные расходы (<code>fixedCosts</code>)</label>
+            <!-- Строки формируются из FIXED_COST_DEFS в demo.js — там же и id, -->
+            <!-- которые уходят в библиотеку. -->
+            <div id="d-fixed-costs"></div>
+            <p class="df-hint">Сумма и валюта каждого расхода — как в API: <code>{ id, amount, currency }</code>. Всё конвертируется в EUR для итога.</p>
+          </div>
         </div>
 
         <!-- Output -->
@@ -575,8 +754,11 @@ console.log(result.totalEur); <span class="t-cm">// итого в EUR</span></co
             <div class="result-rows">
               <div class="rrow"><span class="rl">Стоимость авто</span><span class="rd"></span><span class="rv" id="res-price">—</span></div>
               <div class="rrow"><span class="rl">Комиссия перевода</span><span class="rd"></span><span class="rv" id="res-commission">—</span></div>
-              <div class="rrow"><span class="rl">Таможенная пошлина</span><span class="rd"></span><span class="rv" id="res-duty">—</span></div>
+              <div class="rrow"><span class="rl">Таможенная пошлина<span class="rl-note" id="res-duty-label"></span></span><span class="rd"></span><span class="rv" id="res-duty">—</span></div>
+              <div class="rrow" id="res-vat-row" style="display:none"><span class="rl">НДС</span><span class="rd"></span><span class="rv" id="res-vat">—</span></div>
               <div class="rrow"><span class="rl">Утилизационный сбор</span><span class="rd"></span><span class="rv" id="res-util">—</span></div>
+              <!-- По одной строке на каждый элемент fixedCosts, рендерится в demo.js. -->
+              <div id="res-fixed"></div>
             </div>
             <div class="total-box">
               <div>
